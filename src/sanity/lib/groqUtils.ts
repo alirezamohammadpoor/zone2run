@@ -146,6 +146,8 @@ featured,
  * Used by category, gender, brand, and collection pages.
  * Drops: variants (full), options, tags, description, productType, featured, brand logo, category nesting.
  * Keeps: full gallery (for card carousel), sizes (from variant option1), flat brand/category refs.
+ * Image alt is left out: every product on the page ships to the client for
+ * filtering, and the card gallery is decorative (aria-hidden, alt="").
  */
 export const PLP_PRODUCT_PROJECTION = `
 _id,
@@ -159,11 +161,9 @@ _id,
   "currencyCode": store.priceRange.currencyCode
 },
 "images": [{
-  "url": coalesce(mainImage.asset->url, store.previewImageUrl),
-  "alt": coalesce(mainImage.alt, store.title)
+  "url": coalesce(mainImage.asset->url, store.previewImageUrl)
 }] + coalesce(gallery[] {
-  "url": asset->url,
-  "alt": coalesce(alt, ^.title)
+  "url": asset->url
 }, []),
 "sizes": store.variants[]->store.option1,
 brand-> {
@@ -290,7 +290,8 @@ export const MENU_IMAGE_PROJECTION = `menuImage {
 /**
  * Collection product projection — lean PLP shape using previewImageUrl.
  * Uses store.previewImageUrl for mainImage (skips mainImage asset resolution).
- * Drops: variants (full), options, tags, description, productType, featured, brand logo.
+ * Drops: variants (full), options, tags, description, productType, featured, brand logo,
+ * image alt (decorative card gallery, as in PLP_PRODUCT_PROJECTION).
  */
 export const COLLECTION_PRODUCT_PROJECTION = `{
   _id,
@@ -305,11 +306,9 @@ export const COLLECTION_PRODUCT_PROJECTION = `{
   },
   "images": [{
     "url": store.previewImageUrl,
-    "alt": store.title,
     "lqip": mainImage.asset->metadata.lqip
   }] + coalesce(gallery[] {
     "url": asset->url,
-    "alt": coalesce(alt, ^.title),
     "lqip": asset->metadata.lqip
   }, []),
   "sizes": store.variants[]->store.option1,
