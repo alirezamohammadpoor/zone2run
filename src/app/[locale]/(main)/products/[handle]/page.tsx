@@ -20,8 +20,10 @@ import { localeToCountry } from "@/lib/locale/localeUtils";
 import { buildCanonicalAlternates } from "@/lib/metadata";
 
 // Sanity content is cached (tag-invalidated via Sanity Live + webhook);
-// Shopify pricing/stock is cached too (Shopify webhook + 1 h revalidate), so the
-// whole page prerenders and CDN hits don't run a function.
+// Shopify pricing/stock is cached too (Shopify webhook + 1 h revalidate).
+// The handle has no generateStaticParams, so the body still renders per request
+// behind loading.tsx. Per-URL ISR would skip that render, but on 24 locales it
+// trades Active CPU for ISR writes (Hobby 200K/month), so it is left off.
 
 // Generate dynamic metadata for SEO
 export async function generateMetadata({
