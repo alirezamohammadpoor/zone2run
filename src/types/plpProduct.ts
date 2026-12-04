@@ -8,8 +8,8 @@ import type { CardProduct } from "./cardProduct";
  * GROQ returns this shape directly (no mapToMinimalProduct needed).
  */
 export interface PLPProduct extends CardProduct {
-  /** Stricter than CardProduct — PLP always has images with alt text */
-  images: Array<{ url: string; alt: string; lqip?: string }>;
+  /** Stricter than CardProduct — PLP always has images. No alt: the card gallery is decorative */
+  images: Array<{ url: string; alt?: string; lqip?: string }>;
   priceRange: { minVariantPrice: number; maxVariantPrice?: number; currencyCode?: string };
   /** Flattened array of available sizes (computed from variant option1) */
   sizes: string[];

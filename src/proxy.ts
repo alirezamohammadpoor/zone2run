@@ -7,12 +7,15 @@ import {
   isValidLocale,
   countryToLocale,
   localeToCountry,
+  DEFAULT_LOCALE,
 } from "@/lib/locale/localeUtils";
+import { isCrawler } from "@/lib/utils/isCrawler";
 
 /**
  * Locale proxy — single gate for URL-based locale routing.
  *
  * Valid locale in URL  → pass through, set cookie
+ *                         (crawlers on a non-default locale → 308 to DEFAULT_LOCALE)
  * Invalid locale       → 404
  * No locale in URL     → 308 redirect to geo-detected locale
  */
@@ -25,6 +28,20 @@ export function proxy(request: NextRequest) {
 
   // ── Valid locale in URL → pass through ──────────────────────────────
   if (firstSegment && isValidLocale(firstSegment)) {
+    // Crawlers get one copy of the catalogue. Every locale renders the same
+    // pages (canonicals already point at DEFAULT_LOCALE), so 24 prefixes x ~680
+    // URLs is a long tail the CDN cache rarely holds, and each miss costs Fast
+    // Origin Transfer. robots.txt asks; this enforces it for crawlers that
+    // ignore it.
+    if (
+      firstSegment !== DEFAULT_LOCALE &&
+      isCrawler(request.headers.get("user-agent"))
+    ) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/${DEFAULT_LOCALE}${pathname.slice(firstSegment.length + 1)}`;
+      return NextResponse.redirect(url, 308);
+    }
+
     const response = NextResponse.next();
 
     // Remember locale preference for future bare-URL redirects
