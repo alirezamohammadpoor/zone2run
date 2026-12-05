@@ -23,6 +23,20 @@ const AI_CRAWLERS = [
   "ExaSearchBot",
 ];
 
+// SEO-tool crawlers: Semrush alone was ~2.5K requests a day on 2026-12-04
+// (Vercel counts it as a verified bot, so Bot Protection lets it through).
+// They honour robots.txt, and a demo store gains nothing from them.
+const SEO_TOOL_CRAWLERS = [
+  "SemrushBot",
+  "SiteAuditBot",
+  "AhrefsBot",
+  "AhrefsSiteAudit",
+  "MJ12bot",
+  "DotBot",
+  "DataForSeoBot",
+  "PetalBot",
+];
+
 // Every locale serves the same catalogue and canonicals point at
 // DEFAULT_LOCALE, so crawlers only need that one. The proxy redirects
 // crawlers that ignore this.
@@ -49,7 +63,7 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
       {
-        userAgent: AI_CRAWLERS,
+        userAgent: [...AI_CRAWLERS, ...SEO_TOOL_CRAWLERS],
         disallow: "/",
       },
     ],

@@ -8,7 +8,7 @@ import ProductForm, {
 import type { ShopifyProduct } from "@/types/shopify";
 import type { SanityProduct } from "@/types/sanityProduct";
 import { getProductByHandle } from "@/lib/product/getProductByHandle";
-import { getShopifyProductByHandle } from "@/lib/shopify/products";
+import { getCachedShopifyProductByHandle } from "@/lib/shopify/products";
 import { getSiteSettings } from "@/sanity/lib/getData";
 import { notFound } from "next/navigation";
 import RelatedProductsServer from "@/components/product/RelatedProductsServer";
@@ -20,7 +20,10 @@ import { localeToCountry } from "@/lib/locale/localeUtils";
 import { buildCanonicalAlternates } from "@/lib/metadata";
 
 // Sanity content is cached (tag-invalidated via Sanity Live + webhook);
-// pricing/stock streams live from Shopify behind Suspense on every request.
+// Shopify pricing/stock is cached too (Shopify webhook + 1 h revalidate).
+// The handle has no generateStaticParams, so the body still renders per request
+// behind loading.tsx. Per-URL ISR would skip that render, but on 24 locales it
+// trades Active CPU for ISR writes (Hobby 200K/month), so it is left off.
 
 // Generate dynamic metadata for SEO
 export async function generateMetadata({
@@ -78,9 +81,9 @@ export default async function ProductPage({
   const { locale, handle } = await params;
   const country = localeToCountry(locale);
 
-  // Live Shopify fetch starts immediately but is never awaited here — the
-  // cached Sanity content renders without it and the commerce UI streams in
-  const shopifyProductPromise = getShopifyProductByHandle(handle, country);
+  // Shopify fetch starts immediately but is never awaited here — the Sanity
+  // content renders without it and the commerce UI fills in behind Suspense
+  const shopifyProductPromise = getCachedShopifyProductByHandle(handle, country);
 
   const [product, siteSettings] = await Promise.all([
     getProductByHandle(handle),
