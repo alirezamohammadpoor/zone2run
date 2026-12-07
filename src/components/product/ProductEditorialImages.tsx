@@ -40,7 +40,7 @@ export default function ProductEditorialImages({
     <div className="px-2 my-8 md:my-12 xl:my-16 w-full">
       <div
         ref={scrollRef}
-        className="overflow-x-auto snap-x snap-mandatory scrollbar-hide -mx-2 px-2"
+        className="overflow-x-auto snap-x snap-mandatory scroll-px-2 scrollbar-hide -mx-2 px-2"
         tabIndex={0}
         role="group"
         aria-label="Editorial images carousel"
