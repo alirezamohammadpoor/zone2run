@@ -221,9 +221,8 @@ export const BLOG_PRODUCT_PROJECTION = `product-> {
   },
   "images": [{
     "url": coalesce(mainImage.asset->url, store.previewImageUrl),
-    "alt": coalesce(mainImage.alt, store.title),
-    "lqip": mainImage.asset->metadata.lqip
-  }] + coalesce(gallery[] { "url": asset->url, "alt": coalesce(alt, ^.title), "lqip": asset->metadata.lqip }, [])
+    "alt": coalesce(mainImage.alt, store.title)
+  }] + coalesce(gallery[] { "url": asset->url, "alt": coalesce(alt, ^.title) }, [])
 }`;
 
 /**
@@ -236,9 +235,8 @@ export const BLOG_PRODUCT_LISTING_PROJECTION = `product-> {
   brand-> { _id, name },
   "images": [{
     "url": coalesce(mainImage.asset->url, store.previewImageUrl),
-    "alt": coalesce(mainImage.alt, store.title),
-    "lqip": mainImage.asset->metadata.lqip
-  }] + coalesce(gallery[] { "url": asset->url, "alt": coalesce(alt, ^.title), "lqip": asset->metadata.lqip }, [])
+    "alt": coalesce(mainImage.alt, store.title)
+  }] + coalesce(gallery[] { "url": asset->url, "alt": coalesce(alt, ^.title) }, [])
 }`;
 
 /**
@@ -305,11 +303,9 @@ export const COLLECTION_PRODUCT_PROJECTION = `{
     "currencyCode": store.priceRange.currencyCode
   },
   "images": [{
-    "url": store.previewImageUrl,
-    "lqip": mainImage.asset->metadata.lqip
+    "url": store.previewImageUrl
   }] + coalesce(gallery[] {
-    "url": asset->url,
-    "lqip": asset->metadata.lqip
+    "url": asset->url
   }, []),
   "sizes": store.variants[]->store.option1,
   category-> {
