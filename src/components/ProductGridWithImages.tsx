@@ -151,7 +151,7 @@ function EditorialImageBlock({
   // 4col layout: image spans 2x2
   const getClassName = () => {
     if (isMobile) {
-      return "col-span-2 md:col-span-3 w-full aspect-[4/5] relative";
+      return "col-span-2 w-full aspect-[4/5] relative";
     }
     if (gridLayout === "3col") {
       return "w-full aspect-[4/5] relative";
@@ -279,6 +279,18 @@ export default function ProductGridWithImages({
     );
   }
 
+  // With editorial images the grid keeps its 2-col (mobile/tablet) and
+  // 3- or 4-col (xl+) layout: the insertion interval (editor-set
+  // productsPerImage), the 2x2 image's col-start-3 and xlMinProductsAfter
+  // all assume those column counts. On 3 or 5 columns dense packing would
+  // leave holes and pull later products above the image.
+  const editorialXlCols =
+    gridLayout === "3col" ? "xl:grid-cols-3" : "xl:grid-cols-4";
+  const editorialSizes =
+    gridLayout === "3col"
+      ? "(min-width: 1280px) 33vw, 48vw"
+      : "(min-width: 1280px) 24vw, 48vw";
+
   // Create separate grid items for mobile and XL
   const mobileGridItems = createGridItems(
     products,
@@ -299,25 +311,24 @@ export default function ProductGridWithImages({
 
   return (
     <div className="my-8 md:my-12 xl:my-16">
-      {/* Mobile + tablet grid (2 / 3 cols). Dense packing on tablet fills the
-          cell an odd product count leaves before a full-row editorial image. */}
-      <div className="grid grid-cols-2 md:grid-cols-3 md:grid-flow-dense gap-2 px-2 xl:hidden">
+      {/* Mobile + tablet grid (2 cols, see editorialXlCols above) */}
+      <div className="grid grid-cols-2 gap-2 px-2 xl:hidden">
         <GridContent
           gridItems={mobileGridItems}
           isMobile={true}
           gridLayout={gridLayout}
-          sizes={productSizes}
+          sizes={editorialSizes}
           activeGender={activeGender}
         />
       </div>
 
       {/* XL grid — dense fills the 2 cells next to row-span-2 editorial images */}
-      <div className={`hidden xl:grid ${xlGridCols} grid-flow-dense gap-2 px-2`}>
+      <div className={`hidden xl:grid ${editorialXlCols} grid-flow-dense gap-2 px-2`}>
         <GridContent
           gridItems={xlGridItems}
           isMobile={false}
           gridLayout={gridLayout}
-          sizes={productSizes}
+          sizes={editorialSizes}
           activeGender={activeGender}
         />
       </div>
