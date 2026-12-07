@@ -52,7 +52,7 @@ const CountrySwitchToast = memo(function CountrySwitchToast() {
       role="status"
       aria-live="polite"
       aria-label={`Changed to ${newConfig?.name} and ${data.newCurrency} currency`}
-      className={`fixed top-12 xl:top-16 right-0 z-50 transform transition-transform duration-500 ease-in-out w-full xl:w-[27vw] ${
+      className={`fixed top-12 xl:top-16 right-0 z-50 transform transition-transform duration-[400ms] ease-snappy motion-reduce:transition-none w-full xl:w-[27vw] ${
         isVisible ? "translate-x-0" : "translate-x-full"
       }`}
     >

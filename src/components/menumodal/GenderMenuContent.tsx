@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import Image from "next/image";
 import LocaleLink from "@/components/LocaleLink";
+import { CollapsibleSection } from "@/components/ui/CollapsibleSection";
 import { getBrandUrl } from "@/lib/utils/brandUrls";
 import { urlFor } from "@/sanity/lib/image";
 import { useSetToggle } from "@/hooks/useSetToggle";
@@ -80,11 +81,7 @@ function GenderMenuContent({
                 />
               </button>
 
-              <div
-                className={`mt-2 space-y-2 overflow-hidden transition-all duration-700 ease-in-out ${
-                  isOpen ? "max-h-[1000px] opacity-100" : "max-h-0 opacity-0"
-                }`}
-              >
+              <CollapsibleSection isOpen={isOpen} innerClassName="pt-2 space-y-2">
                 {/* View All button */}
                 <NavLink
                   href={`${genderPath}/${category}`}
@@ -140,13 +137,7 @@ function GenderMenuContent({
 
                       {/* Sub-subcategories */}
                       {subSubcats.length > 0 && (
-                        <div
-                          className={`ml-2 space-y-1 overflow-hidden transition-all duration-500 ease-in-out ${
-                            isSubOpen
-                              ? "max-h-[500px] opacity-100"
-                              : "max-h-0 opacity-0"
-                          }`}
-                        >
+                        <CollapsibleSection isOpen={isSubOpen} className="ml-2" innerClassName="space-y-1">
                           {/* View All button for subcategory */}
                           <NavLink
                             href={`${genderPath}/${category}/${subcategory.slug.current}`}
@@ -167,12 +158,12 @@ function GenderMenuContent({
                               {subSubcat.title}
                             </NavLink>
                           ))}
-                        </div>
+                        </CollapsibleSection>
                       )}
                     </div>
                   );
                 })}
-              </div>
+              </CollapsibleSection>
             </div>
           </div>
         );
@@ -194,13 +185,7 @@ function GenderMenuContent({
               />
             </button>
 
-            <div
-              className={`mt-2 space-y-2 overflow-hidden transition-all duration-700 ease-in-out ${
-                hasBrand("brands")
-                  ? "max-h-[1000px] opacity-100"
-                  : "max-h-0 opacity-0"
-              }`}
-            >
+            <CollapsibleSection isOpen={hasBrand("brands")} innerClassName="pt-2 space-y-2">
               {/* Brand list */}
               {brands.map((brand) => {
                 if (!brand?.slug?.current) return null;
@@ -215,7 +200,7 @@ function GenderMenuContent({
                   </NavLink>
                 );
               })}
-            </div>
+            </CollapsibleSection>
           </div>
         </div>
       )}
