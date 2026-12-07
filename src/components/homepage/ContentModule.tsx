@@ -3,7 +3,11 @@ import PortableTextRenderer from "@/components/PortableTextRenderer";
 import LocaleLink from "@/components/LocaleLink";
 import Image from "next/image";
 import ProductGrid from "@/components/ProductGrid";
-import { CAROUSEL_CARD_SIZES, GRID_COL_SIZES } from "@/lib/utils/gridSizes";
+import {
+  CAROUSEL_CARD_SIZES,
+  GRID_COL_SIZES,
+  SPLIT_GRID_SIZES,
+} from "@/lib/utils/gridSizes";
 import ProductCarousel from "@/components/ProductCarousel";
 import { getBlurProps } from "@/lib/utils/imageProps";
 import type { CardProduct } from "@/types/cardProduct";
@@ -155,7 +159,7 @@ function ProductsContent({
           : undefined
       }
       columns={isSplit ? "2" : "site"}
-      sizes={isSplit ? undefined : GRID_COL_SIZES}
+      sizes={isSplit ? SPLIT_GRID_SIZES : GRID_COL_SIZES}
     />
   );
 
