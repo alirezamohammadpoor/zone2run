@@ -1,4 +1,5 @@
 // lib/shopify/products.ts
+import { cacheLife, cacheTag } from "next/cache";
 import shopifyClient from "@/lib/client";
 import type { ShopifyProduct } from "@/types/shopify";
 
@@ -297,6 +298,42 @@ export async function getShopifyProductByHandle(
   } catch (error) {
     const duration = performance.now() - start;
     console.error(`❌ Shopify fetch failed [${handle}]: ${duration.toFixed(0)}ms`, error);
+    return null;
+  }
+}
+
+/** Cache tag for one product's live commerce data (expired by the Shopify webhook). */
+export const shopifyProductTag = (handle: string) => `shopify-product:${handle}`;
+
+/**
+ * Cached Shopify price/variants/stock for the PDP.
+ *
+ * Uncached, this fetch was the only request-time data on the PDP, so every
+ * view (bots included) resumed the page in a function: ~0.3 s Active CPU each,
+ * 98% of the Hobby team's Active CPU. Cached, the whole PDP prerenders and
+ * repeat views are served from the CDN without a function.
+ *
+ * Freshness: the Shopify products/* webhook expires the handle's tag, and
+ * "hours" (revalidate 1 h) bounds staleness for inventory-only changes, which
+ * Shopify doesn't send as products/update. Checkout still validates stock.
+ * Failed fetches are cached for seconds only, so an outage doesn't stick.
+ */
+export async function getCachedShopifyProductByHandle(
+  handle: string,
+  country?: string,
+): Promise<ShopifyProduct | null> {
+  "use cache";
+  cacheTag("shopify-product", shopifyProductTag(handle));
+  try {
+    const { productByHandle } = (await shopifyClient.request(
+      GET_PRODUCT_BY_HANDLE,
+      { handle, country: country || undefined }
+    )) as ProductByHandleResponse;
+    cacheLife("hours");
+    return productByHandle ? transformShopifyProduct(productByHandle) : null;
+  } catch (error) {
+    console.error(`❌ Shopify fetch failed [${handle}]`, error);
+    cacheLife("seconds");
     return null;
   }
 }

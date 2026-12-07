@@ -7,6 +7,8 @@
  * @module api/shopify-product-webhook
  */
 
+import { revalidateTag } from "next/cache";
+import { shopifyProductTag } from "@/lib/shopify/products";
 import {
   logger,
   isWebhookDuplicate,
@@ -127,6 +129,10 @@ export async function POST(request: Request): Promise<Response> {
         payload as ShopifyProductPayload,
         processorOptions
       );
+
+      // Expire the PDP's cached Shopify price/stock for this product
+      const handle = (payload as ShopifyProductPayload).handle;
+      if (handle) revalidateTag(shopifyProductTag(handle), "max");
 
       return jsonResponse(result, result.success ? 200 : 500);
     }
