@@ -239,7 +239,10 @@ export default async function PostPage({
                           },
                         )}
                         count={value.productCount}
-                        className="grid grid-cols-2 xl:grid-cols-4 gap-2"
+                        // In-body grid sits in the xl:max-w-4xl (896px) column,
+                        // so it stops at 4 columns and sizes from that width.
+                        className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2"
+                        sizes="(min-width: 1280px) 220px, (min-width: 768px) 32vw, 48vw"
                       />
                     ) : (
                       <BlogProductCarousel
@@ -285,7 +288,7 @@ export default async function PostPage({
           ) : (
             <ProductGrid
               products={collectionProducts}
-              className="grid grid-cols-2 xl:grid-cols-4 gap-2"
+              className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 gap-2"
             />
           )}
         </div>
