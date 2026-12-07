@@ -1,6 +1,7 @@
 import Image from "next/image";
 import LocaleLink from "@/components/LocaleLink";
 import ProductCard from "./ProductCard";
+import { GRID_COL_SIZES } from "@/lib/utils/gridSizes";
 import ProductGrid from "./ProductGrid";
 import { urlFor } from "@/sanity/lib/image";
 import type { CardProduct } from "@/types/cardProduct";
@@ -257,24 +258,38 @@ export default function ProductGridWithImages({
   activeGender,
 }: ProductGridWithImagesProps) {
   // Determine XL grid columns based on layout
+  // 4col follows the site grid (2 / 3 / 4 / 5). 3col is an editor choice per
+  // collection: 2 / 3 / 3 / 3.
   const xlGridCols =
-    gridLayout === "3col" ? "xl:grid-cols-3" : "xl:grid-cols-4";
+    gridLayout === "3col" ? "xl:grid-cols-3" : "xl:grid-cols-4 3xl:grid-cols-5";
 
   // Compute sizes based on grid layout: 2-col mobile, 3 or 4-col xl
   const productSizes = gridLayout === "3col"
-    ? "(max-width: 1279px) calc(50vw - 12px), calc(33.33vw - 11px)"
-    : "(max-width: 1279px) calc(50vw - 12px), calc(25vw - 10px)";
+    ? "(min-width: 768px) 33vw, 48vw"
+    : GRID_COL_SIZES;
 
   // If no images, fallback to simple grid
   if (!editorialImages || editorialImages.length === 0) {
     return (
       <ProductGrid
         products={products}
-        className={`grid grid-cols-2 ${xlGridCols} gap-2 px-2 my-8 md:my-12 xl:my-16`}
+        className={`grid grid-cols-2 md:grid-cols-3 ${xlGridCols} gap-2 px-2 my-8 md:my-12 xl:my-16`}
         sizes={productSizes}
       />
     );
   }
+
+  // With editorial images the grid keeps its 2-col (mobile/tablet) and
+  // 3- or 4-col (xl+) layout: the insertion interval (editor-set
+  // productsPerImage), the 2x2 image's col-start-3 and xlMinProductsAfter
+  // all assume those column counts. On 3 or 5 columns dense packing would
+  // leave holes and pull later products above the image.
+  const editorialXlCols =
+    gridLayout === "3col" ? "xl:grid-cols-3" : "xl:grid-cols-4";
+  const editorialSizes =
+    gridLayout === "3col"
+      ? "(min-width: 1280px) 33vw, 48vw"
+      : "(min-width: 1280px) 24vw, 48vw";
 
   // Create separate grid items for mobile and XL
   const mobileGridItems = createGridItems(
@@ -296,24 +311,24 @@ export default function ProductGridWithImages({
 
   return (
     <div className="my-8 md:my-12 xl:my-16">
-      {/* Mobile grid */}
+      {/* Mobile + tablet grid (2 cols, see editorialXlCols above) */}
       <div className="grid grid-cols-2 gap-2 px-2 xl:hidden">
         <GridContent
           gridItems={mobileGridItems}
           isMobile={true}
           gridLayout={gridLayout}
-          sizes={productSizes}
+          sizes={editorialSizes}
           activeGender={activeGender}
         />
       </div>
 
       {/* XL grid — dense fills the 2 cells next to row-span-2 editorial images */}
-      <div className={`hidden xl:grid ${xlGridCols} grid-flow-dense gap-2 px-2`}>
+      <div className={`hidden xl:grid ${editorialXlCols} grid-flow-dense gap-2 px-2`}>
         <GridContent
           gridItems={xlGridItems}
           isMobile={false}
           gridLayout={gridLayout}
-          sizes={productSizes}
+          sizes={editorialSizes}
           activeGender={activeGender}
         />
       </div>
