@@ -1461,7 +1461,7 @@ export type AllSanitySchemaTypes =
 
 // Source: src/sanity/lib/getBlog.ts
 // Variable: query
-// Query: *[_type == "blogPost" && slug.current == $slug][0] {    ...,    _id,    title,    slug { current },    content[] {      ...,      _type == "image" => { ..., asset-> { url, metadata } },      _type == "blogProductsModule" => {        ...,        featuredProducts[] { ..., product-> {  _id,  "title": coalesce(title, store.title),  "handle": coalesce(shopifyHandle, store.slug.current),  brand-> { _id, name, "slug": slug.current },  "priceRange": {    "minVariantPrice": store.priceRange.minVariantPrice,    "maxVariantPrice": store.priceRange.maxVariantPrice  },  "images": [{    "url": coalesce(mainImage.asset->url, store.previewImageUrl),    "alt": coalesce(mainImage.alt, store.title),    "lqip": mainImage.asset->metadata.lqip  }] + coalesce(gallery[] { "url": asset->url, "alt": coalesce(alt, ^.title), "lqip": asset->metadata.lqip }, [])} }      }    },    excerpt,    publishedAt,    author,    readingTime,    mediaType,    category-> { title, slug { current } },    featuredImage { asset-> { url, metadata }, alt, hotspot, crop },    featuredVideo { asset-> { url, metadata } },    heroHeight,    productsModule {      ...,      featuredProducts[] { ..., product-> {  _id,  "title": coalesce(title, store.title),  "handle": coalesce(shopifyHandle, store.slug.current),  brand-> { _id, name, "slug": slug.current },  "priceRange": {    "minVariantPrice": store.priceRange.minVariantPrice,    "maxVariantPrice": store.priceRange.maxVariantPrice  },  "images": [{    "url": coalesce(mainImage.asset->url, store.previewImageUrl),    "alt": coalesce(mainImage.alt, store.title),    "lqip": mainImage.asset->metadata.lqip  }] + coalesce(gallery[] { "url": asset->url, "alt": coalesce(alt, ^.title), "lqip": asset->metadata.lqip }, [])} }    },    featuredCollection-> {      _id,      title,      "slug": slug.current,      store { gid, title, slug { current } }    },    featuredCollectionLimit,    featuredCollectionDisplayType  }
+// Query: *[_type == "blogPost" && slug.current == $slug][0] {    ...,    _id,    title,    slug { current },    content[] {      ...,      _type == "image" => { ..., asset-> { url, metadata } },      _type == "blogProductsModule" => {        ...,        featuredProducts[] { ..., product-> {  _id,  "title": coalesce(title, store.title),  "handle": coalesce(shopifyHandle, store.slug.current),  brand-> { _id, name, "slug": slug.current },  "priceRange": {    "minVariantPrice": store.priceRange.minVariantPrice,    "maxVariantPrice": store.priceRange.maxVariantPrice  },  "images": [{    "url": coalesce(mainImage.asset->url, store.previewImageUrl),    "alt": coalesce(mainImage.alt, store.title)  }] + coalesce(gallery[] { "url": asset->url, "alt": coalesce(alt, ^.title) }, [])} }      }    },    excerpt,    publishedAt,    author,    readingTime,    mediaType,    category-> { title, slug { current } },    featuredImage { asset-> { url, metadata }, alt, hotspot, crop },    featuredVideo { asset-> { url, metadata } },    heroHeight,    productsModule {      ...,      featuredProducts[] { ..., product-> {  _id,  "title": coalesce(title, store.title),  "handle": coalesce(shopifyHandle, store.slug.current),  brand-> { _id, name, "slug": slug.current },  "priceRange": {    "minVariantPrice": store.priceRange.minVariantPrice,    "maxVariantPrice": store.priceRange.maxVariantPrice  },  "images": [{    "url": coalesce(mainImage.asset->url, store.previewImageUrl),    "alt": coalesce(mainImage.alt, store.title)  }] + coalesce(gallery[] { "url": asset->url, "alt": coalesce(alt, ^.title) }, [])} }    },    featuredCollection-> {      _id,      title,      "slug": slug.current,      store { gid, title, slug { current } }    },    featuredCollectionLimit,    featuredCollectionDisplayType  }
 export type QueryResult = {
   _id: string;
   _type: "blogPost";
@@ -1519,18 +1519,15 @@ export type QueryResult = {
                   | {
                       url: string | null;
                       alt: null;
-                      lqip: string | null;
                     }
                   | {
                       url: string | null;
                       alt: string | null;
-                      lqip: string | null;
                     }
                 >
               | Array<{
                   url: string | null;
                   alt: string | null;
-                  lqip: string | null;
                 }>;
           } | null;
           imageSelection?:
@@ -1591,18 +1588,15 @@ export type QueryResult = {
               | {
                   url: string | null;
                   alt: null;
-                  lqip: string | null;
                 }
               | {
                   url: string | null;
                   alt: string | null;
-                  lqip: string | null;
                 }
             >
           | Array<{
               url: string | null;
               alt: string | null;
-              lqip: string | null;
             }>;
       } | null;
       imageSelection?:
@@ -1809,7 +1803,7 @@ export type HEADER_QUERY_RESULT = {
 
 // Source: src/sanity/lib/getHomepage.ts
 // Variable: siteSettingsQuery
-// Query: *[_id == "siteSettings"][0] {    activeHomepage-> {      _id,      title,      modules[] {  _key,  _type,  ...,  ...select(_type == "featuredProductsModule" => {    featuredProducts[] {      ...,      imageSelection,      product {        _ref,        _type      }    }  }),  ...select(_type == "editorialModule" => {    featuredPosts[] {      ...,      post-> {        _id,        title,        slug {          current        },        excerpt,        publishedAt,        author,        readingTime,        category-> {          title,          slug {            current          }        },        featuredImage {          asset-> {            url,            metadata          },          alt        },        editorialImage {          asset-> {            url,            metadata          },          alt        }      }    }  }),  ...select(_type == "heroModule" => {    heroImage {      asset-> {        url,        metadata      },      alt,      hotspot    },    heroVideo {      asset-> {        url      }    }  }),  ...select(_type == "imageModule" => {    image {      asset-> {        url,        metadata      },      alt    },    video {      asset-> {        url      }    },    content  }),  ...select(_type == "portableTextModule" => {    contentType,    layout,    mediaType,    mediaPosition,    mediaHeight,    productSource,    productPosition,    collection {      _ref,      _type    },    image {      asset-> {        url,        metadata      },      alt,      hotspot    },    video {      asset-> {        url      }    },    featuredProducts[] {      ...,      imageSelection,      product {        _ref,        _type      }    },    featuredHeading,    featuredSubheading,    displayType,    displayTypeDesktop,    productCount,    featuredButtonLink,    featuredButtonText  })},      seo {        ...      }    }  }.activeHomepage
+// Query: *[_id == "siteSettings"][0] {    activeHomepage-> {      _id,      title,      modules[] {  _key,  _type,  ...,  ...select(_type == "featuredProductsModule" => {    featuredProducts[] {      ...,      imageSelection,      product {        _ref,        _type      }    }  }),  ...select(_type == "editorialModule" => {    featuredPosts[] {      ...,      post-> {        _id,        title,        slug {          current        },        excerpt,        publishedAt,        author,        readingTime,        category-> {          title,          slug {            current          }        },        featuredImage {          asset-> {            url          },          alt        },        editorialImage {          asset-> {            url          },          alt        }      }    }  }),  ...select(_type == "heroModule" => {    heroImage {      asset-> {        url,        metadata { lqip }      },      alt,      hotspot    },    heroVideo {      asset-> {        url      }    }  }),  ...select(_type == "imageModule" => {    image {      asset-> {        url,        metadata { lqip }      },      alt    },    video {      asset-> {        url      }    },    content  }),  ...select(_type == "portableTextModule" => {    contentType,    layout,    mediaType,    mediaPosition,    mediaHeight,    productSource,    productPosition,    collection {      _ref,      _type    },    image {      asset-> {        url,        metadata { lqip }      },      alt,      hotspot    },    video {      asset-> {        url      }    },    featuredProducts[] {      ...,      imageSelection,      product {        _ref,        _type      }    },    featuredHeading,    featuredSubheading,    displayType,    displayTypeDesktop,    productCount,    featuredButtonLink,    featuredButtonText  })},      seo {        ...      }    }  }.activeHomepage
 export type SiteSettingsQueryResult = null | {
   _id: string;
   title: string | null;
@@ -1839,14 +1833,12 @@ export type SiteSettingsQueryResult = null | {
             featuredImage: {
               asset: {
                 url: string | null;
-                metadata: SanityImageMetadata | null;
               } | null;
               alt: string | null;
             } | null;
             editorialImage: {
               asset: {
                 url: string | null;
-                metadata: SanityImageMetadata | null;
               } | null;
               alt: string | null;
             } | null;
@@ -1867,7 +1859,9 @@ export type SiteSettingsQueryResult = null | {
         heroImage: {
           asset: {
             url: string | null;
-            metadata: SanityImageMetadata | null;
+            metadata: {
+              lqip: string | null;
+            } | null;
           } | null;
           alt: string | null;
           hotspot: SanityImageHotspot | null;
@@ -1912,7 +1906,9 @@ export type SiteSettingsQueryResult = null | {
         image: {
           asset: {
             url: string | null;
-            metadata: SanityImageMetadata | null;
+            metadata: {
+              lqip: string | null;
+            } | null;
           } | null;
           alt: string | null;
         } | null;
@@ -1992,7 +1988,9 @@ export type SiteSettingsQueryResult = null | {
         image: {
           asset: {
             url: string | null;
-            metadata: SanityImageMetadata | null;
+            metadata: {
+              lqip: string | null;
+            } | null;
           } | null;
           alt: string | null;
           hotspot: SanityImageHotspot | null;
@@ -2073,7 +2071,7 @@ export type SiteSettingsQueryResult = null | {
 
 // Source: src/sanity/lib/getHomepage.ts
 // Variable: fallbackQuery
-// Query: *[_type == "home"][0] {    _id,    title,    modules[] {  _key,  _type,  ...,  ...select(_type == "featuredProductsModule" => {    featuredProducts[] {      ...,      imageSelection,      product {        _ref,        _type      }    }  }),  ...select(_type == "editorialModule" => {    featuredPosts[] {      ...,      post-> {        _id,        title,        slug {          current        },        excerpt,        publishedAt,        author,        readingTime,        category-> {          title,          slug {            current          }        },        featuredImage {          asset-> {            url,            metadata          },          alt        },        editorialImage {          asset-> {            url,            metadata          },          alt        }      }    }  }),  ...select(_type == "heroModule" => {    heroImage {      asset-> {        url,        metadata      },      alt,      hotspot    },    heroVideo {      asset-> {        url      }    }  }),  ...select(_type == "imageModule" => {    image {      asset-> {        url,        metadata      },      alt    },    video {      asset-> {        url      }    },    content  }),  ...select(_type == "portableTextModule" => {    contentType,    layout,    mediaType,    mediaPosition,    mediaHeight,    productSource,    productPosition,    collection {      _ref,      _type    },    image {      asset-> {        url,        metadata      },      alt,      hotspot    },    video {      asset-> {        url      }    },    featuredProducts[] {      ...,      imageSelection,      product {        _ref,        _type      }    },    featuredHeading,    featuredSubheading,    displayType,    displayTypeDesktop,    productCount,    featuredButtonLink,    featuredButtonText  })},    seo {      ...    }  }
+// Query: *[_type == "home"][0] {    _id,    title,    modules[] {  _key,  _type,  ...,  ...select(_type == "featuredProductsModule" => {    featuredProducts[] {      ...,      imageSelection,      product {        _ref,        _type      }    }  }),  ...select(_type == "editorialModule" => {    featuredPosts[] {      ...,      post-> {        _id,        title,        slug {          current        },        excerpt,        publishedAt,        author,        readingTime,        category-> {          title,          slug {            current          }        },        featuredImage {          asset-> {            url          },          alt        },        editorialImage {          asset-> {            url          },          alt        }      }    }  }),  ...select(_type == "heroModule" => {    heroImage {      asset-> {        url,        metadata { lqip }      },      alt,      hotspot    },    heroVideo {      asset-> {        url      }    }  }),  ...select(_type == "imageModule" => {    image {      asset-> {        url,        metadata { lqip }      },      alt    },    video {      asset-> {        url      }    },    content  }),  ...select(_type == "portableTextModule" => {    contentType,    layout,    mediaType,    mediaPosition,    mediaHeight,    productSource,    productPosition,    collection {      _ref,      _type    },    image {      asset-> {        url,        metadata { lqip }      },      alt,      hotspot    },    video {      asset-> {        url      }    },    featuredProducts[] {      ...,      imageSelection,      product {        _ref,        _type      }    },    featuredHeading,    featuredSubheading,    displayType,    displayTypeDesktop,    productCount,    featuredButtonLink,    featuredButtonText  })},    seo {      ...    }  }
 export type FallbackQueryResult = {
   _id: string;
   title: null;
@@ -2103,14 +2101,12 @@ export type FallbackQueryResult = {
             featuredImage: {
               asset: {
                 url: string | null;
-                metadata: SanityImageMetadata | null;
               } | null;
               alt: string | null;
             } | null;
             editorialImage: {
               asset: {
                 url: string | null;
-                metadata: SanityImageMetadata | null;
               } | null;
               alt: string | null;
             } | null;
@@ -2131,7 +2127,9 @@ export type FallbackQueryResult = {
         heroImage: {
           asset: {
             url: string | null;
-            metadata: SanityImageMetadata | null;
+            metadata: {
+              lqip: string | null;
+            } | null;
           } | null;
           alt: string | null;
           hotspot: SanityImageHotspot | null;
@@ -2176,7 +2174,9 @@ export type FallbackQueryResult = {
         image: {
           asset: {
             url: string | null;
-            metadata: SanityImageMetadata | null;
+            metadata: {
+              lqip: string | null;
+            } | null;
           } | null;
           alt: string | null;
         } | null;
@@ -2256,7 +2256,9 @@ export type FallbackQueryResult = {
         image: {
           asset: {
             url: string | null;
-            metadata: SanityImageMetadata | null;
+            metadata: {
+              lqip: string | null;
+            } | null;
           } | null;
           alt: string | null;
           hotspot: SanityImageHotspot | null;
@@ -2339,9 +2341,9 @@ export type FallbackQueryResult = {
 import "@sanity/client";
 declare module "@sanity/client" {
   interface SanityQueries {
-    '*[_type == "blogPost" && slug.current == $slug][0] {\n    ...,\n    _id,\n    title,\n    slug { current },\n    content[] {\n      ...,\n      _type == "image" => { ..., asset-> { url, metadata } },\n      _type == "blogProductsModule" => {\n        ...,\n        featuredProducts[] { ..., product-> {\n  _id,\n  "title": coalesce(title, store.title),\n  "handle": coalesce(shopifyHandle, store.slug.current),\n  brand-> { _id, name, "slug": slug.current },\n  "priceRange": {\n    "minVariantPrice": store.priceRange.minVariantPrice,\n    "maxVariantPrice": store.priceRange.maxVariantPrice\n  },\n  "images": [{\n    "url": coalesce(mainImage.asset->url, store.previewImageUrl),\n    "alt": coalesce(mainImage.alt, store.title),\n    "lqip": mainImage.asset->metadata.lqip\n  }] + coalesce(gallery[] { "url": asset->url, "alt": coalesce(alt, ^.title), "lqip": asset->metadata.lqip }, [])\n} }\n      }\n    },\n    excerpt,\n    publishedAt,\n    author,\n    readingTime,\n    mediaType,\n    category-> { title, slug { current } },\n    featuredImage { asset-> { url, metadata }, alt, hotspot, crop },\n    featuredVideo { asset-> { url, metadata } },\n    heroHeight,\n    productsModule {\n      ...,\n      featuredProducts[] { ..., product-> {\n  _id,\n  "title": coalesce(title, store.title),\n  "handle": coalesce(shopifyHandle, store.slug.current),\n  brand-> { _id, name, "slug": slug.current },\n  "priceRange": {\n    "minVariantPrice": store.priceRange.minVariantPrice,\n    "maxVariantPrice": store.priceRange.maxVariantPrice\n  },\n  "images": [{\n    "url": coalesce(mainImage.asset->url, store.previewImageUrl),\n    "alt": coalesce(mainImage.alt, store.title),\n    "lqip": mainImage.asset->metadata.lqip\n  }] + coalesce(gallery[] { "url": asset->url, "alt": coalesce(alt, ^.title), "lqip": asset->metadata.lqip }, [])\n} }\n    },\n    featuredCollection-> {\n      _id,\n      title,\n      "slug": slug.current,\n      store { gid, title, slug { current } }\n    },\n    featuredCollectionLimit,\n    featuredCollectionDisplayType\n  }': QueryResult;
+    '*[_type == "blogPost" && slug.current == $slug][0] {\n    ...,\n    _id,\n    title,\n    slug { current },\n    content[] {\n      ...,\n      _type == "image" => { ..., asset-> { url, metadata } },\n      _type == "blogProductsModule" => {\n        ...,\n        featuredProducts[] { ..., product-> {\n  _id,\n  "title": coalesce(title, store.title),\n  "handle": coalesce(shopifyHandle, store.slug.current),\n  brand-> { _id, name, "slug": slug.current },\n  "priceRange": {\n    "minVariantPrice": store.priceRange.minVariantPrice,\n    "maxVariantPrice": store.priceRange.maxVariantPrice\n  },\n  "images": [{\n    "url": coalesce(mainImage.asset->url, store.previewImageUrl),\n    "alt": coalesce(mainImage.alt, store.title)\n  }] + coalesce(gallery[] { "url": asset->url, "alt": coalesce(alt, ^.title) }, [])\n} }\n      }\n    },\n    excerpt,\n    publishedAt,\n    author,\n    readingTime,\n    mediaType,\n    category-> { title, slug { current } },\n    featuredImage { asset-> { url, metadata }, alt, hotspot, crop },\n    featuredVideo { asset-> { url, metadata } },\n    heroHeight,\n    productsModule {\n      ...,\n      featuredProducts[] { ..., product-> {\n  _id,\n  "title": coalesce(title, store.title),\n  "handle": coalesce(shopifyHandle, store.slug.current),\n  brand-> { _id, name, "slug": slug.current },\n  "priceRange": {\n    "minVariantPrice": store.priceRange.minVariantPrice,\n    "maxVariantPrice": store.priceRange.maxVariantPrice\n  },\n  "images": [{\n    "url": coalesce(mainImage.asset->url, store.previewImageUrl),\n    "alt": coalesce(mainImage.alt, store.title)\n  }] + coalesce(gallery[] { "url": asset->url, "alt": coalesce(alt, ^.title) }, [])\n} }\n    },\n    featuredCollection-> {\n      _id,\n      title,\n      "slug": slug.current,\n      store { gid, title, slug { current } }\n    },\n    featuredCollectionLimit,\n    featuredCollectionDisplayType\n  }': QueryResult;
     '{\n  "categories": *[_type == "category" && categoryType == "main"] | order(sortOrder asc, title asc) {\n    _id,\n    title,\n    slug { current },\n    "subcategories": *[_type == "category" && categoryType == "subcategory" && parentCategory._ref == ^._id] | order(title asc) {\n      _id,\n      title,\n      slug { current },\n      categoryType,\n      "parentCategory": { "title": ^.title, "slug": ^.slug },\n      "subSubcategories": *[_type == "category" && categoryType == "specific" && parentCategory._ref == ^._id] | order(sortOrder asc, title asc) {\n        _id,\n        title,\n        slug { current },\n        description,\n        sortOrder,\n        "parentCategory": { "_id": ^._id, "title": ^.title, "slug": ^.slug }\n      }\n    }\n  },\n  "navigationMenu": *[_type == "navigationMenu"][0] {\n    men {\n      featuredCollections[]-> {\n        _id,\n        "title": store.title,\n        "slug": store.slug { current },\n        menuImage { asset-> { _id, url }, alt }\n      }\n    },\n    women {\n      featuredCollections[]-> {\n        _id,\n        "title": store.title,\n        "slug": store.slug { current },\n        menuImage { asset-> { _id, url }, alt }\n      }\n    },\n    help { links[] { label, url, _key } },\n    "ourSpace": ourSpace { links[] { label, url, _key } }\n  },\n  "brands": *[_type == "brand"] | order(name asc) {\n    _id,\n    name,\n    slug { current },\n    logo { asset-> { url } },\n    featured\n  },\n  "blogPosts": *[_type == "blogPost"] | order(publishedAt desc) [0...10] {\n    _id,\n    title,\n    slug { current },\n    category-> { title, slug { current } },\n    featuredImage { asset-> { url, "lqip": metadata.lqip }, alt }\n  }\n}': HEADER_QUERY_RESULT;
-    '*[_id == "siteSettings"][0] {\n    activeHomepage-> {\n      _id,\n      title,\n      modules[] {\n  _key,\n  _type,\n  ...,\n  ...select(_type == "featuredProductsModule" => {\n    featuredProducts[] {\n      ...,\n      imageSelection,\n      product {\n        _ref,\n        _type\n      }\n    }\n  }),\n  ...select(_type == "editorialModule" => {\n    featuredPosts[] {\n      ...,\n      post-> {\n        _id,\n        title,\n        slug {\n          current\n        },\n        excerpt,\n        publishedAt,\n        author,\n        readingTime,\n        category-> {\n          title,\n          slug {\n            current\n          }\n        },\n        featuredImage {\n          asset-> {\n            url,\n            metadata\n          },\n          alt\n        },\n        editorialImage {\n          asset-> {\n            url,\n            metadata\n          },\n          alt\n        }\n      }\n    }\n  }),\n  ...select(_type == "heroModule" => {\n    heroImage {\n      asset-> {\n        url,\n        metadata\n      },\n      alt,\n      hotspot\n    },\n    heroVideo {\n      asset-> {\n        url\n      }\n    }\n  }),\n  ...select(_type == "imageModule" => {\n    image {\n      asset-> {\n        url,\n        metadata\n      },\n      alt\n    },\n    video {\n      asset-> {\n        url\n      }\n    },\n    content\n  }),\n  ...select(_type == "portableTextModule" => {\n    contentType,\n    layout,\n    mediaType,\n    mediaPosition,\n    mediaHeight,\n    productSource,\n    productPosition,\n    collection {\n      _ref,\n      _type\n    },\n    image {\n      asset-> {\n        url,\n        metadata\n      },\n      alt,\n      hotspot\n    },\n    video {\n      asset-> {\n        url\n      }\n    },\n    featuredProducts[] {\n      ...,\n      imageSelection,\n      product {\n        _ref,\n        _type\n      }\n    },\n    featuredHeading,\n    featuredSubheading,\n    displayType,\n    displayTypeDesktop,\n    productCount,\n    featuredButtonLink,\n    featuredButtonText\n  })\n},\n      seo {\n        ...\n      }\n    }\n  }.activeHomepage': SiteSettingsQueryResult;
-    '*[_type == "home"][0] {\n    _id,\n    title,\n    modules[] {\n  _key,\n  _type,\n  ...,\n  ...select(_type == "featuredProductsModule" => {\n    featuredProducts[] {\n      ...,\n      imageSelection,\n      product {\n        _ref,\n        _type\n      }\n    }\n  }),\n  ...select(_type == "editorialModule" => {\n    featuredPosts[] {\n      ...,\n      post-> {\n        _id,\n        title,\n        slug {\n          current\n        },\n        excerpt,\n        publishedAt,\n        author,\n        readingTime,\n        category-> {\n          title,\n          slug {\n            current\n          }\n        },\n        featuredImage {\n          asset-> {\n            url,\n            metadata\n          },\n          alt\n        },\n        editorialImage {\n          asset-> {\n            url,\n            metadata\n          },\n          alt\n        }\n      }\n    }\n  }),\n  ...select(_type == "heroModule" => {\n    heroImage {\n      asset-> {\n        url,\n        metadata\n      },\n      alt,\n      hotspot\n    },\n    heroVideo {\n      asset-> {\n        url\n      }\n    }\n  }),\n  ...select(_type == "imageModule" => {\n    image {\n      asset-> {\n        url,\n        metadata\n      },\n      alt\n    },\n    video {\n      asset-> {\n        url\n      }\n    },\n    content\n  }),\n  ...select(_type == "portableTextModule" => {\n    contentType,\n    layout,\n    mediaType,\n    mediaPosition,\n    mediaHeight,\n    productSource,\n    productPosition,\n    collection {\n      _ref,\n      _type\n    },\n    image {\n      asset-> {\n        url,\n        metadata\n      },\n      alt,\n      hotspot\n    },\n    video {\n      asset-> {\n        url\n      }\n    },\n    featuredProducts[] {\n      ...,\n      imageSelection,\n      product {\n        _ref,\n        _type\n      }\n    },\n    featuredHeading,\n    featuredSubheading,\n    displayType,\n    displayTypeDesktop,\n    productCount,\n    featuredButtonLink,\n    featuredButtonText\n  })\n},\n    seo {\n      ...\n    }\n  }': FallbackQueryResult;
+    '*[_id == "siteSettings"][0] {\n    activeHomepage-> {\n      _id,\n      title,\n      modules[] {\n  _key,\n  _type,\n  ...,\n  ...select(_type == "featuredProductsModule" => {\n    featuredProducts[] {\n      ...,\n      imageSelection,\n      product {\n        _ref,\n        _type\n      }\n    }\n  }),\n  ...select(_type == "editorialModule" => {\n    featuredPosts[] {\n      ...,\n      post-> {\n        _id,\n        title,\n        slug {\n          current\n        },\n        excerpt,\n        publishedAt,\n        author,\n        readingTime,\n        category-> {\n          title,\n          slug {\n            current\n          }\n        },\n        featuredImage {\n          asset-> {\n            url\n          },\n          alt\n        },\n        editorialImage {\n          asset-> {\n            url\n          },\n          alt\n        }\n      }\n    }\n  }),\n  ...select(_type == "heroModule" => {\n    heroImage {\n      asset-> {\n        url,\n        metadata { lqip }\n      },\n      alt,\n      hotspot\n    },\n    heroVideo {\n      asset-> {\n        url\n      }\n    }\n  }),\n  ...select(_type == "imageModule" => {\n    image {\n      asset-> {\n        url,\n        metadata { lqip }\n      },\n      alt\n    },\n    video {\n      asset-> {\n        url\n      }\n    },\n    content\n  }),\n  ...select(_type == "portableTextModule" => {\n    contentType,\n    layout,\n    mediaType,\n    mediaPosition,\n    mediaHeight,\n    productSource,\n    productPosition,\n    collection {\n      _ref,\n      _type\n    },\n    image {\n      asset-> {\n        url,\n        metadata { lqip }\n      },\n      alt,\n      hotspot\n    },\n    video {\n      asset-> {\n        url\n      }\n    },\n    featuredProducts[] {\n      ...,\n      imageSelection,\n      product {\n        _ref,\n        _type\n      }\n    },\n    featuredHeading,\n    featuredSubheading,\n    displayType,\n    displayTypeDesktop,\n    productCount,\n    featuredButtonLink,\n    featuredButtonText\n  })\n},\n      seo {\n        ...\n      }\n    }\n  }.activeHomepage': SiteSettingsQueryResult;
+    '*[_type == "home"][0] {\n    _id,\n    title,\n    modules[] {\n  _key,\n  _type,\n  ...,\n  ...select(_type == "featuredProductsModule" => {\n    featuredProducts[] {\n      ...,\n      imageSelection,\n      product {\n        _ref,\n        _type\n      }\n    }\n  }),\n  ...select(_type == "editorialModule" => {\n    featuredPosts[] {\n      ...,\n      post-> {\n        _id,\n        title,\n        slug {\n          current\n        },\n        excerpt,\n        publishedAt,\n        author,\n        readingTime,\n        category-> {\n          title,\n          slug {\n            current\n          }\n        },\n        featuredImage {\n          asset-> {\n            url\n          },\n          alt\n        },\n        editorialImage {\n          asset-> {\n            url\n          },\n          alt\n        }\n      }\n    }\n  }),\n  ...select(_type == "heroModule" => {\n    heroImage {\n      asset-> {\n        url,\n        metadata { lqip }\n      },\n      alt,\n      hotspot\n    },\n    heroVideo {\n      asset-> {\n        url\n      }\n    }\n  }),\n  ...select(_type == "imageModule" => {\n    image {\n      asset-> {\n        url,\n        metadata { lqip }\n      },\n      alt\n    },\n    video {\n      asset-> {\n        url\n      }\n    },\n    content\n  }),\n  ...select(_type == "portableTextModule" => {\n    contentType,\n    layout,\n    mediaType,\n    mediaPosition,\n    mediaHeight,\n    productSource,\n    productPosition,\n    collection {\n      _ref,\n      _type\n    },\n    image {\n      asset-> {\n        url,\n        metadata { lqip }\n      },\n      alt,\n      hotspot\n    },\n    video {\n      asset-> {\n        url\n      }\n    },\n    featuredProducts[] {\n      ...,\n      imageSelection,\n      product {\n        _ref,\n        _type\n      }\n    },\n    featuredHeading,\n    featuredSubheading,\n    displayType,\n    displayTypeDesktop,\n    productCount,\n    featuredButtonLink,\n    featuredButtonText\n  })\n},\n    seo {\n      ...\n    }\n  }': FallbackQueryResult;
   }
 }
