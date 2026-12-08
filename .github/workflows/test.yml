@@ -19,6 +19,9 @@ jobs:
     name: Playwright
     runs-on: ubuntu-24.04
     needs: unit
+    # Pushes only. A pull request run hit the staging URL too, so it tested
+    # what the last staging push already tested, at the cost of Hobby Active CPU.
+    if: github.event_name == 'push'
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
