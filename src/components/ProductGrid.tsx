@@ -2,6 +2,7 @@ import { memo } from "react";
 import LocaleLink from "@/components/LocaleLink";
 import ProductCard from "./ProductCard";
 import type { CardProduct } from "@/types/cardProduct";
+import { GRID_COL_SIZES } from "@/lib/utils/gridSizes";
 
 interface ProductGridProps {
   products: CardProduct[];
@@ -10,7 +11,7 @@ interface ProductGridProps {
   /** Number of images to load with priority (above-fold optimization) */
   priorityCount?: number;
   /** Responsive column layout. When provided, overrides className. */
-  columns?: "2" | "2-lg" | "3-lg" | "4" | "4-lg" | "auto";
+  columns?: "2" | "2-lg" | "3-lg" | "4" | "4-lg" | "auto" | "site";
   /** Image sizes hint for responsive loading */
   sizes?: string;
 }
@@ -22,7 +23,10 @@ const COLUMN_CLASSES: Record<string, string> = {
   "4": "grid grid-cols-2 xl:grid-cols-4 gap-2",
   "4-lg": "grid grid-cols-2 lg:grid-cols-4 gap-2",
   auto: "grid grid-cols-2 xl:grid-cols-4 gap-2",
+  // Site grid: 2 / 3 / 4 / 5 columns (see globals.css --grid-cols)
+  site: "grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 gap-2",
 };
+
 
 const ProductGrid = memo(function ProductGrid({
   products,
@@ -36,7 +40,7 @@ const ProductGrid = memo(function ProductGrid({
 
   const gridClass = columns
     ? COLUMN_CLASSES[columns]
-    : className ?? "grid grid-cols-2 xl:grid-cols-4 gap-2 px-2 my-8 md:my-12 xl:my-16";
+    : className ?? "grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 gap-2 px-2 my-8 md:my-12 xl:my-16";
 
   return (
     <div className={gridClass}>
@@ -47,7 +51,7 @@ const ProductGrid = memo(function ProductGrid({
         >
           <ProductCard
             product={product}
-            sizes={sizes ?? "(max-width: 1279px) calc(50vw - 12px), calc(25vw - 10px)"}
+            sizes={sizes ?? GRID_COL_SIZES}
             priority={index < priorityCount}
             availableSizes={product.sizes}
           />
