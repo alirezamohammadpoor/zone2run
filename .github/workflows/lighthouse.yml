@@ -9,9 +9,33 @@ on:
   deployment_status:
 
 jobs:
+  # Feature-branch previews only: the commit must belong to an open pull request.
+  # The staging deploy after a merge would measure the same code again, and each
+  # run renders 10 templates x 3 runs on a cold deployment, which counts toward
+  # the Hobby Fluid Active CPU limit (4 h per 30 days, shared by all projects).
+  # Vercel's deployment events carry only the SHA, so ask GitHub for its PRs
+  # (a staging -> main release PR does not count).
+  gate:
+    name: Open PR preview?
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment != 'Production'
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+    outputs:
+      open: ${{ steps.pr.outputs.open }}
+    steps:
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.deployment.sha }}
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/commits/$SHA/pulls" --jq '[.[] | select(.state == "open" and .head.ref != "staging")] | length')
+          echo "open=$([ "${n:-0}" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   lighthouse:
     name: Lighthouse CI
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment != 'Production'
+    needs: gate
+    if: needs.gate.outputs.open == 'true'
     # ubuntu-latest can't install browsers reliably right now (see #192)
     runs-on: ubuntu-24.04
     steps:
