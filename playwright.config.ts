@@ -15,10 +15,13 @@ export default defineConfig({
     headless: true,
     viewport: { width: 1280, height: 720 },
     actionTimeout: 10000,
-    // Bypass Vercel Deployment Protection for staging E2E in CI
+    // Bypass Vercel Deployment Protection and Firewall Bot Protection
+    // challenges (on since Dec 4) for staging and production E2E in CI.
+    // The cookie keeps the bypass on browser sub-requests too.
     ...(bypassSecret && {
       extraHTTPHeaders: {
         "x-vercel-protection-bypass": bypassSecret,
+        "x-vercel-set-bypass-cookie": "true",
       },
     }),
   },
