@@ -41,3 +41,6 @@ next-env.d.ts
 .sanity
 # next-agents-md
 .next-docs/
+
+# Claude Code local settings
+.claude/settings.local.json
