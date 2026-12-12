@@ -3,36 +3,40 @@ import type { ReactNode } from "react";
 interface CollapsibleSectionProps {
   isOpen: boolean;
   children: ReactNode;
-  /** Animation duration in ms (default: 700) */
+  /** Animation duration in ms (default: 250) */
   duration?: number;
-  /** Max height when open in px (default: 1000) */
-  maxHeight?: number;
   className?: string;
+  /** Classes for the inner wrapper (spacing between children goes here) */
+  innerClassName?: string;
+  id?: string;
 }
 
 /**
  * Animated collapsible section for accordions and expandable content.
- * Uses max-height + opacity transition for smooth animations.
+ * Animates grid-template-rows 0fr -> 1fr, which tracks the content's real
+ * height (a max-height transition spends most of its time in empty space,
+ * so it feels laggy to close and abrupt to open). Closed content is inert so
+ * hidden links and checkboxes stay out of the tab order.
  */
 export function CollapsibleSection({
   isOpen,
   children,
-  duration = 700,
-  maxHeight = 1000,
+  duration = 250,
   className = "",
+  innerClassName = "",
+  id,
 }: CollapsibleSectionProps) {
   return (
     <div
-      className={`overflow-hidden transition-all ease-in-out ${
-        isOpen ? "opacity-100" : "opacity-0"
+      id={id}
+      className={`grid transition-[grid-template-rows,opacity] ease-snappy motion-reduce:transition-none ${
+        isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
       } ${className}`}
       aria-hidden={!isOpen}
-      style={{
-        maxHeight: isOpen ? `${maxHeight}px` : "0",
-        transitionDuration: `${duration}ms`,
-      }}
+      inert={!isOpen ? true : undefined}
+      style={{ transitionDuration: `${duration}ms` }}
     >
-      {children}
+      <div className={`min-h-0 overflow-hidden ${innerClassName}`}>{children}</div>
     </div>
   );
 }

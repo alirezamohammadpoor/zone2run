@@ -14,7 +14,7 @@ export function ChevronRightIcon({
   const style = animated
     ? {
         transform: `rotate(${rotate}deg)`,
-        transition: "transform 0.3s ease-in-out",
+        transition: "transform 250ms cubic-bezier(0.23, 1, 0.32, 1)",
       }
     : rotate !== 0
       ? { transform: `rotate(${rotate}deg)` }

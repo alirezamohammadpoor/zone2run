@@ -19,6 +19,12 @@ module.exports = {
           "sans-serif",
         ],
       },
+      // Motion tokens (Emil Kowalski curves). ease-drawer for sheets/drawers,
+      // ease-snappy for small UI (accordions, toasts, menus).
+      transitionTimingFunction: {
+        drawer: "cubic-bezier(0.32, 0.72, 0, 1)",
+        snappy: "cubic-bezier(0.23, 1, 0.32, 1)",
+      },
       // Design tokens
       spacing: {
         "touch-target": "44px", // WCAG minimum touch target

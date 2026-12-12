@@ -77,8 +77,8 @@ const MobileCarousel = memo(function MobileCarousel({
       {images.length > 1 && (
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gray-300">
           <div
-            className="h-full bg-black transition-all duration-300"
-            style={{ width: `${progressPercentage}%` }}
+            className="h-full w-full origin-left bg-black transition-transform duration-200 ease-snappy"
+            style={{ transform: `scaleX(${progressPercentage / 100})` }}
           />
         </div>
       )}
