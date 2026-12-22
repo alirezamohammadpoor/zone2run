@@ -20,7 +20,7 @@
 | Command                                          | What it does                       | When to run                |
 | ------------------------------------------------ | ---------------------------------- | -------------------------- |
 | `git rebase -i origin/staging`                   | Squash/clean WIP commits           | Before opening PR (optional) |
-| `bun build && bun lint`                          | Verify after rebase                | After rebase, before push  |
+| `bun run build && bun lint`                          | Verify after rebase                | After rebase, before push  |
 | `git push origin feature/xxx --force-with-lease` | Push (force needed after rebase)   | After cleaning commits     |
 | `gh pr create --base staging --title "feat: desc"` | Create PR to staging             | Once pushed                |
 
@@ -75,7 +75,7 @@
 | ----------------------- | -------------------------- | ---------------------------- |
 | Edit conflicted files   | Resolve conflicts manually | When rebase pauses           |
 | `git add .`             | Mark conflicts resolved    | After fixing files           |
-| `bun build && bun lint` | Verify nothing broke       | Before continuing            |
+| `bun run build && bun lint` | Verify nothing broke       | Before continuing            |
 | `git rebase --continue` | Resume rebase              | After verification           |
 | `git rebase --abort`    | Cancel rebase entirely     | If >5 files or too complex   |
 

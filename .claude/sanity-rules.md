@@ -51,35 +51,14 @@ Every field must have:
 
 ```
 src/sanity/schemaTypes/
-├── index.ts                    # Schema registry
-├── product.ts                  # Product schema
-├── brand.ts                    # Brand schema
-├── category.ts                 # 3-level category schema
-│
-├── documents/
-│   └── homepageVersion.ts      # Swappable homepage versions
-│
-├── singletons/
-│   ├── homeType.ts
-│   ├── menuType.ts
-│   └── settingsType.ts
-│
-├── homepage/                   # Homepage modules
-│   ├── heroModule.ts
-│   ├── featuredProductsModule.ts (deprecated)
-│   ├── portableTextModule.ts   # Content module
-│   ├── editorialModule.ts
-│   ├── imageModule.ts (deprecated)
-│   └── spotifyPlaylistsModule.ts
-│
-├── objects/                    # Reusable objects
-│   ├── shopify/
-│   ├── module/
-│   └── global/
-│
-└── blog/
-    ├── blogPost.ts
-    └── blogCategory.ts
+├── index.ts        # Schema registry
+├── brand.ts, category.ts (3 levels), blogPage.ts
+├── documents/      # product, productVariant, collection, page, homepageVersion
+├── singletons/     # homeType, menuType, settingsType, siteSettings
+├── homepage/       # Modules: hero, editorial, image, portableText, spotifyPlaylists
+├── blog/, blogModules/
+├── objects/        # shopify/, module/, global/, link/, hotspot/, collection/, customProductOption/, seoType
+└── portableText/
 ```
 
 ---
@@ -88,10 +67,10 @@ src/sanity/schemaTypes/
 
 1. Create schema in `src/sanity/schemaTypes/homepage/newModule.ts`
 2. Register in `src/sanity/schemaTypes/index.ts`
-3. Add to `homepageVersion.ts` modules array
-4. Create component in `src/components/homepage/newModule.tsx`
-5. Add case to `HomePageSanity.tsx` switch
-6. Run `pnpm typegen`
+3. Add to the `modules` array in `documents/homepageVersion.ts`
+4. Create component in `src/components/homepage/NewModule.tsx`
+5. Render it in `src/components/homepage/HomePageSanity.tsx`
+6. Run `bun typegen`
 
 ---
 
@@ -143,7 +122,7 @@ const brandProjection = `...`
 After ANY schema change:
 
 ```bash
-pnpm typegen
+bun typegen
 ```
 
 This regenerates `sanity.types.ts` with TypeScript definitions.
@@ -218,6 +197,6 @@ defineField({
 
 ## File Naming
 
-- Use **kebab-case** for all files: `hero-module.ts`, `blog-post.ts`
-- Use `.ts` for schemas (not `.tsx`)
-- Match component name: `heroModule.ts` → `heroModule.tsx`
+- Schema files are camelCase and match the schema name: `heroModule.ts`, `blogPost.ts`
+- Use `.ts` for schemas, `.tsx` only when the file contains JSX (previews, custom inputs)
+- The component is the PascalCase version: `heroModule.ts` → `HeroModule.tsx`

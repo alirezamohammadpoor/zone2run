@@ -133,7 +133,7 @@ NEXT_PUBLIC_SITE_URL, SANITY_PREVIEW_SECRET, SANITY_REVALIDATE_SECRET
 
 ## Plan Mode
 
-Make the plan extremely concise, sacrifice grammar for concision. End with a list of unresolved questions, if any.
+Keep plans short, in full sentences. End with a list of unresolved questions, if any.
 
 ## Keeping This File Accurate
 
