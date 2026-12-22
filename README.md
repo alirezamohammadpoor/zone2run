@@ -179,7 +179,7 @@ SANITY_REVALIDATE_SECRET=
 ```bash
 bun install          # Install dependencies
 bun dev              # Dev server (localhost:3000)
-bun build            # Production build
+bun run build        # Production build
 bun build:analyze    # Bundle analysis
 bun lint             # ESLint
 bun typegen          # Regenerate Sanity types (required after schema changes)
