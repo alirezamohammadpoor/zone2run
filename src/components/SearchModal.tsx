@@ -98,8 +98,9 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="search-title"
+          inert={!isOpen ? true : undefined}
           className={
-            "fixed top-0 right-0 h-[100dvh] w-full xl:w-1/2 bg-white z-50 transform transition-transform duration-300 overflow-hidden flex flex-col" +
+            "fixed top-0 right-0 h-[100dvh] w-full xl:w-1/2 bg-white z-50 transform transition-transform duration-300 ease-drawer motion-reduce:transition-none overflow-hidden flex flex-col" +
             (isOpen ? " translate-x-0" : " translate-x-full")
           }
         >

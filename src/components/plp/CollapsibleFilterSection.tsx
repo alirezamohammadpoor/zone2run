@@ -14,7 +14,7 @@ interface CollapsibleFilterSectionProps {
 
 const ChevronIcon = ({ isOpen }: { isOpen: boolean }) => (
   <svg
-    className={`w-4 h-4 transition-transform duration-300 ${
+    className={`w-4 h-4 transition-transform duration-[250ms] ease-snappy ${
       isOpen ? "rotate-180" : ""
     }`}
     fill="none"
@@ -55,7 +55,7 @@ export function CollapsibleFilterSection({
         </span>
         <ChevronIcon isOpen={isOpen} />
       </button>
-      <CollapsibleSection isOpen={isOpen} maxHeight={1000}>
+      <CollapsibleSection isOpen={isOpen}>
         <div className="px-4 pb-4">{children}</div>
       </CollapsibleSection>
     </div>

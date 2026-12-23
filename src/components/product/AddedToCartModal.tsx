@@ -1,6 +1,9 @@
 "use client";
 import { useUIStore } from "@/lib/cart/uiStore";
 import { memo, useEffect, useState } from "react";
+
+// Keep in sync with duration-[400ms] on the toast
+const EXIT_MS = 400;
 import Image from "next/image";
 import { formatCurrency } from "@/lib/utils/formatPrice";
 
@@ -31,10 +34,11 @@ const AddedToCartModal = memo(function AddedToCartModal({
       const timer = setTimeout(() => {
         setIsVisible(false);
         hideAddedToCart();
-        // Clear product data after animation completes
+        // Clear product data after the exit slide completes, otherwise the
+        // toast unmounts mid-slide and its content vanishes
         setTimeout(() => {
           setLastAddedProduct(null);
-        }, 300); // Match animation duration
+        }, EXIT_MS);
       }, 3000);
       return () => clearTimeout(timer);
     } else {
@@ -50,7 +54,7 @@ const AddedToCartModal = memo(function AddedToCartModal({
       role="status"
       aria-live="polite"
       aria-label={`${lastAddedProduct.title} added to cart`}
-      className={`fixed top-12 xl:top-16 right-0 h-[13vh] z-50 flex justify-center transform transition-transform duration-500 ease-in-out w-full xl:w-[27vw] overflow-hidden ${
+      className={`fixed top-12 xl:top-16 right-0 h-[13vh] z-50 flex justify-center transform transition-transform duration-[400ms] ease-snappy motion-reduce:transition-none w-full xl:w-[27vw] overflow-hidden ${
         isVisible ? " translate-x-0" : " translate-x-full"
       } `}
     >

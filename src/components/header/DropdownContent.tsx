@@ -3,6 +3,7 @@
 import { useState, useCallback, memo } from "react";
 import Image from "next/image";
 import LocaleLink from "@/components/LocaleLink";
+import { CollapsibleSection } from "@/components/ui/CollapsibleSection";
 import { getBrandUrl } from "@/lib/utils/brandUrls";
 import type {
   BrandMenuItem,
@@ -99,7 +100,7 @@ const DropdownContent = memo(function DropdownContent({
                           <svg
                             aria-hidden="true"
                             viewBox="0 0 5 8"
-                            className={`w-2 h-2 text-black ml-2 transition-transform duration-200 ${
+                            className={`w-2 h-2 text-black ml-2 transition-transform duration-200 ease-snappy ${
                               isSubOpen ? "rotate-90" : "rotate-0"
                             }`}
                             xmlns="http://www.w3.org/2000/svg"
@@ -113,14 +114,11 @@ const DropdownContent = memo(function DropdownContent({
                           </svg>
                         </button>
 
-                        <div
+                        <CollapsibleSection
                           id={`subcategory-${subcategory.slug.current}`}
-                          className={`ml-3 space-y-1 overflow-hidden transition-all duration-300 ${
-                            isSubOpen
-                              ? "max-h-[300px] opacity-100"
-                              : "max-h-0 opacity-0"
-                          }`}
-                          inert={!isSubOpen ? true : undefined}
+                          isOpen={isSubOpen}
+                          className="ml-3"
+                          innerClassName="space-y-1"
                         >
                           {subSubcats.map(
                             (subSubcat: SubSubcategoryMenuItem) => (
@@ -134,7 +132,7 @@ const DropdownContent = memo(function DropdownContent({
                               </LocaleLink>
                             )
                           )}
-                        </div>
+                        </CollapsibleSection>
                       </>
                     ) : (
                       <LocaleLink
